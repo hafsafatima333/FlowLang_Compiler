@@ -1,12 +1,44 @@
+from .tokens import KEYWORDS, TokenType
 import re
 
-def tokenize(code):
-    tokens = re.findall(r'"[^"]*"|[A-Za-z_][A-Za-z0-9_]*|\d+|[^\s]', code)
 
-    for token in tokens:
-        if token == "spill":
-            print(token, "-> OUTPUT_KEYWORD")
-        elif token.startswith('"') and token.endswith('"'):
-            print(token, "-> TEXT")
+
+integer_pattern = r"[0-9]+"
+float_pattern = r"[0-9]+\.[0-9]+"
+identifier_pattern = r"[a-zA-Z_][a-zA-Z0-9_]*"
+string_pattern = r'"[^"\r\n]*"'
+
+
+def generate_tokens(source_code):
+    tokens = []
+    current_lexeme = ""
+
+    for char in source_code:
+        if char.isspace():
+            if current_lexeme:
+                  #2nd keyword "x" doesnt exist in KEYWORDS
+                if current_lexeme in KEYWORDS:
+                    # KEYWORDS[here insert the values like here its value is (DECLARE)]
+                    token_type = KEYWORDS[current_lexeme]
+                else:
+                    token_type = TokenType.IDENTIFIER
+
+                token = {"lexeme": current_lexeme, "type": token_type}
+
+                tokens.append(token)
+                current_lexeme = ""
+
         else:
-            print(token, "-> UNKNOWN")
+            current_lexeme += char
+
+    if current_lexeme:
+        if current_lexeme in KEYWORDS:
+            token_type = KEYWORDS[current_lexeme]
+        else:
+            token_type = TokenType.IDENTIFIER
+
+        token = {"lexeme": current_lexeme, "type": token_type}
+
+        tokens.append(token)
+
+    return tokens
