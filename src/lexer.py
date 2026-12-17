@@ -17,13 +17,13 @@ def generate_tokens(source_code):
         if char.isspace():
             if current_lexeme:
                   #2nd keyword "x" doesnt exist in KEYWORDS
-                if current_lexeme in KEYWORDS:
-                    # KEYWORDS[here insert the values like here its value is (DECLARE)]
-                    token_type = KEYWORDS[current_lexeme]
-                else:
-                    token_type = TokenType.IDENTIFIER
+                # if current_lexeme in KEYWORDS:
+                #     # KEYWORDS[here insert the values like here its value is (DECLARE)]
+                #     token_type = KEYWORDS[current_lexeme]
+                # else:
+                #     token_type = TokenType.IDENTIFIER
 
-                token = {"lexeme": current_lexeme, "type": token_type}
+                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
 
                 tokens.append(token)
                 current_lexeme = ""
@@ -32,13 +32,32 @@ def generate_tokens(source_code):
             current_lexeme += char
 
     if current_lexeme:
-        if current_lexeme in KEYWORDS:
-            token_type = KEYWORDS[current_lexeme]
-        else:
-            token_type = TokenType.IDENTIFIER
-
-        token = {"lexeme": current_lexeme, "type": token_type}
+        token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
 
         tokens.append(token)
 
     return tokens
+
+
+
+
+def classify_lexeme_type(lexeme):
+    lower_case_lexeme = lexeme.lower()
+
+    if lower_case_lexeme in KEYWORDS:
+        return KEYWORDS[lower_case_lexeme]
+
+    elif re.fullmatch(integer_pattern, lexeme):
+        return TokenType.INTEGER
+
+    elif re.fullmatch(float_pattern,lexeme):
+        return TokenType.FLOAT
+
+    elif re.fullmatch(identifier_pattern, lexeme):
+        return TokenType.IDENTIFIER
+    
+    elif re.fullmatch(string_pattern, lexeme):
+        return TokenType.STRING
+
+    else:
+        return TokenType.UNCLASSIFIED
