@@ -13,10 +13,20 @@ def generate_tokens(source_code):
     tokens = []
     current_lexeme = ""
     inside_string = False
+    inside_comment = False; 
+
 
     for char in source_code:
 
-        if char == '"':
+
+        if inside_comment == True:
+            if char in "\r\n":
+                inside_comment = False
+
+
+
+
+        elif char == '"':
             current_lexeme += char 
 
             if inside_string == False:
@@ -43,6 +53,20 @@ def generate_tokens(source_code):
 
 
 
+
+         #comments handling 
+        elif char == "-":
+            if current_lexeme :
+                token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme)}
+                tokens.append(token)
+                current_lexeme = ""
+
+
+           
+            inside_comment = True
+
+
+
    #parenthesis handling 
          #10(5)
         elif char == "(" or char == ")":  #(   , )
@@ -54,6 +78,9 @@ def generate_tokens(source_code):
                #lexeme = ( , type = Lparen on below line  ||==> lexeme: ) , type : Rparen
             token = {"lexeme": char , "type": classify_lexeme_type(char)}
             tokens.append(token)
+
+
+
 
 
         elif char.isspace():
