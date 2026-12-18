@@ -1,78 +1,96 @@
+
 class TokenType:
+
+    # Variable operations
     DECLARE = "DECLARE"
     ASSIGN = "ASSIGN"
     REASSIGN = "REASSIGN"
 
+    # Arithmetic operators
     PLUS = "PLUS"
     MINUS = "MINUS"
     MULTIPLY = "MULTIPLY"
     DIVIDE = "DIVIDE"
-    MODULUS = "MODULUS"
 
+    # Relational operators
     GREATER_THAN = "GREATER_THAN"
     LESS_THAN = "LESS_THAN"
     EQUALS = "EQUALS"
     NOT_EQUALS = "NOT_EQUALS"
-    GREATER_EQUAL = "GREATER_EQUAL"
-    LESS_EQUAL = "LESS_EQUAL"
 
-    AND = "AND"
-    OR = "OR"
-    NOT = "NOT"
-
+    # Input / Output
     INPUT = "INPUT"
-    OUTPUT = "OUPUT"
+    OUTPUT = "OUTPUT"
 
+    # Conditional statements
     IF = "IF"
-    ELSE_IF = "ELSE_IF"
     ELSE = "ELSE"
-    THEN = "THEN"
+    START = "START"
     DONE = "DONE"
 
+    # Looping
+    LOOP = "LOOP"
     WHILE = "WHILE"
-    DO = "DO"
+    BOOST = "BOOST"
+    DROP = "DROP"
+    BY = "BY"
 
-    IDENTIFIER = "IDENTIFIER"
-    LPAREN = "LPAREN"
-    RPAREN = "RPAREN"
+    # Additional keyword
+    TO = "TO"
 
+    # Data types
     INTEGER = "INTEGER"
     FLOAT = "FLOAT"
     STRING = "STRING"
     BOOLEAN = "BOOLEAN"
 
+    # Other tokens
+    IDENTIFIER = "IDENTIFIER"
+    LPAREN = "LPAREN"
+    RPAREN = "RPAREN"
     NEWLINE = "NEWLINE"
     EOF = "EOF"
+    UNCLASSIFIED = "UNCLASSIFIED"
 
 
 KEYWORDS = {
+
+    # Variable operations
     "yo": TokenType.DECLARE,
-    "be": TokenType.ASSIGN,
-    "make": TokenType.REASSIGN,
+    "as": TokenType.ASSIGN,
+    "set": TokenType.REASSIGN,
+    "to": TokenType.TO,
+
+    # Arithmetic
     "plus": TokenType.PLUS,
     "minus": TokenType.MINUS,
     "times": TokenType.MULTIPLY,
-    "over": TokenType.DIVIDE,
-    "rem": TokenType.MODULUS,
-    "above": TokenType.GREATER_THAN,
-    "below": TokenType.LESS_THAN,
+    "divide": TokenType.DIVIDE,
+
+    # Relational
+    "bet": TokenType.GREATER_THAN,
+    "lowkey": TokenType.LESS_THAN,
     "equals": TokenType.EQUALS,
-    "not_equals": TokenType.NOT_EQUALS,
-    "at_least": TokenType.GREATER_EQUAL,
-    "at_most": TokenType.LESS_EQUAL,
-    "and": TokenType.AND,
-    "or": TokenType.OR,
-    "not": TokenType.NOT,
-    "ask": TokenType.INPUT,
-    "disp": TokenType.OUTPUT,
-    "say": TokenType.OUTPUT,
-    "check": TokenType.IF,
-    "orcheck": TokenType.ELSE_IF,
-    "otherwise": TokenType.ELSE,
-    "then": TokenType.THEN,
+    "different": TokenType.NOT_EQUALS,
+
+    # Input / Output
+    "gimme": TokenType.INPUT,
+    "spill": TokenType.OUTPUT,
+
+    # Conditional
+    "if": TokenType.IF,
+    "else": TokenType.ELSE,
+    "start": TokenType.START,
     "done": TokenType.DONE,
-    "keep": TokenType.WHILE,
-    "do": TokenType.DO,
+
+    # Looping
+    "loop": TokenType.LOOP,
+    "while": TokenType.WHILE,
+    "boost": TokenType.BOOST,
+    "drop": TokenType.DROP,
+    "by": TokenType.BY,
+
+    # Boolean
     "true": TokenType.BOOLEAN,
-    "false": TokenType.BOOLEAN,
+    "false": TokenType.BOOLEAN
 }

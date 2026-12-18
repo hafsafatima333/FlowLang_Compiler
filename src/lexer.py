@@ -42,6 +42,20 @@ def generate_tokens(source_code):
             current_lexeme += char
 
 
+
+   #parenthesis handling 
+         #10(5)
+        elif char == "(" or char == ")":  #(   , )
+            if current_lexeme: #10 , 5 
+                token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme)}
+
+                tokens.append(token)
+                current_lexeme =""  # 10 becomes empty then 5 becomes empty 
+               #lexeme = ( , type = Lparen on below line  ||==> lexeme: ) , type : Rparen
+            token = {"lexeme": char , "type": classify_lexeme_type(char)}
+            tokens.append(token)
+
+
         elif char.isspace():
             if current_lexeme:
                   #2nd keyword "x" doesnt exist in KEYWORDS
@@ -66,11 +80,15 @@ def generate_tokens(source_code):
         if inside_string == True:
             token_type = TokenType.UNCLASSIFIED
 
+
+    # Final lexeme handling:
+    # After the loop ends, check if any lexeme is left in current_lexeme.
+    # Classify it and append its token to the tokens list.
         else : 
             token_type= classify_lexeme_type(current_lexeme)
 
 
-        token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+        token = {"lexeme": current_lexeme, "type":  token_type}
 
         tokens.append(token)
 
@@ -80,10 +98,13 @@ def generate_tokens(source_code):
 
 
 def classify_lexeme_type(lexeme):
-    lower_case_lexeme = lexeme.lower()
+    # lower_case_lexeme = lexeme.lower()
 
-    if lower_case_lexeme in KEYWORDS:
-        return KEYWORDS[lower_case_lexeme]
+    # if lower_case_lexeme in KEYWORDS:
+    #     return KEYWORDS[lower_case_lexeme]
+
+    if lexeme in KEYWORDS:
+        return KEYWORDS[lexeme]
 
     elif re.fullmatch(integer_pattern, lexeme):
         return TokenType.INTEGER
@@ -96,6 +117,12 @@ def classify_lexeme_type(lexeme):
     
     elif re.fullmatch(string_pattern, lexeme):
         return TokenType.STRING
+
+    elif lexeme == "(":
+        return TokenType.LPAREN
+
+    elif lexeme == ")":
+        return TokenType.RPAREN
 
     else:
         return TokenType.UNCLASSIFIED
