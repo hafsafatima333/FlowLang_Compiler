@@ -128,6 +128,10 @@ def generate_tokens(source_code):
 
         tokens.append(token)
 
+
+    token = { "lexeme": "", "type": TokenType.EOF}
+    tokens.append(token)
+    
     return tokens
 
 
