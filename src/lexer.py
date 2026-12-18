@@ -61,7 +61,15 @@ def generate_tokens(source_code):
         else:
             current_lexeme += char
 
+    #if the string doesnt contain closing (") it'll mark as UNCLASSIFIED 
     if current_lexeme:
+        if inside_string == True:
+            token_type = TokenType.UNCLASSIFIED
+
+        else : 
+            token_type= classify_lexeme_type(current_lexeme)
+
+
         token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
 
         tokens.append(token)
