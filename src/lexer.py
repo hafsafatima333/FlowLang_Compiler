@@ -12,9 +12,37 @@ string_pattern = r'"[^"\r\n]*"'
 def generate_tokens(source_code):
     tokens = []
     current_lexeme = ""
+    inside_string = False
 
     for char in source_code:
-        if char.isspace():
+
+        if char == '"':
+            current_lexeme += char 
+
+            if inside_string == False:
+                inside_string = True
+            else :
+                inside_string = False
+
+                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+                tokens.append(token)
+                current_lexeme = ""
+
+
+#handling newline and carriage return example --> "Hello\r\nWorld"
+        elif inside_string ==True and char in "\r\n":
+            token = {"lexeme": current_lexeme ,"type": TokenType.UNCLASSIFIED}
+            tokens.append(token)
+            current_lexeme =""
+            inside_string = False
+
+
+
+        elif inside_string == True:
+            current_lexeme += char
+
+
+        elif char.isspace():
             if current_lexeme:
                   #2nd keyword "x" doesnt exist in KEYWORDS
                 # if current_lexeme in KEYWORDS:
@@ -27,6 +55,8 @@ def generate_tokens(source_code):
 
                 tokens.append(token)
                 current_lexeme = ""
+
+
 
         else:
             current_lexeme += char
