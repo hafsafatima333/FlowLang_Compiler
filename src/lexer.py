@@ -82,6 +82,15 @@ def generate_tokens(source_code):
 
 
 
+#\n logic
+        elif char == "\n":
+            if current_lexeme :
+                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+                tokens.append(token)
+                current_lexeme =""
+                token = { "lexeme" : char ,"type":  TokenType.NEWLINE}
+                tokens.append(token)
+
 
         elif char.isspace():
             if current_lexeme:

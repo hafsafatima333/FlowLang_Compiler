@@ -1,3 +1,2 @@
-- This is a comment
 yo age as 20
-spill "My - is inside string"
+spill age
