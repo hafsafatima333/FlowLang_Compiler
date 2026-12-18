@@ -18,14 +18,14 @@ def generate_tokens(source_code):
 
     for char in source_code:
 
-
+#handling comments
         if inside_comment == True:
             if char in "\r\n":
                 inside_comment = False
 
 
 
-
+#handling string starting 
         elif char == '"':
             current_lexeme += char 
 
