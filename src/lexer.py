@@ -14,14 +14,30 @@ def generate_tokens(source_code):
     current_lexeme = ""
     inside_string = False
     inside_comment = False; 
+    line = 1
+    column = 1
+    column_start = column 
 
 
     for char in source_code:
 
 #handling comments
         if inside_comment == True:
-            if char in "\r\n":
+            # if char in "\r\n":
+            #     inside_comment = False
+            if char == "\n":
                 inside_comment = False
+                token = {"lexeme": char , "type": TokenType.NEWLINE }
+                tokens.append(token)
+                line += 1
+                column = 1
+                column_start = column 
+
+            elif char == "\r":
+                inside_comment = False
+
+            else : 
+                column += 1
 
 
 
@@ -61,7 +77,6 @@ def generate_tokens(source_code):
                 tokens.append(token)
                 current_lexeme = ""
 
-
            
             inside_comment = True
 
@@ -88,8 +103,20 @@ def generate_tokens(source_code):
                 token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
                 tokens.append(token)
                 current_lexeme =""
-                token = { "lexeme" : char ,"type":  TokenType.NEWLINE}
-                tokens.append(token)
+
+            token = { "lexeme" : char ,"type":  TokenType.NEWLINE}
+            tokens.append(token)
+            line += 1
+            column = 1
+            column_start = column 
+
+
+
+        elif char == "\r":
+            if current_lexeme:
+                 token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+                 tokens.append(token)
+                 current_lexeme =""
 
 
         elif char.isspace():
@@ -106,10 +133,18 @@ def generate_tokens(source_code):
                 tokens.append(token)
                 current_lexeme = ""
 
+            column += 1
 
-
+#yo age as 20;
+#y column =1 , startcol => 1
+# o column =2 , startcol => 1
+# " " 
         else:
+            if current_lexeme == "":
+                column_start = column
+
             current_lexeme += char
+            column += 1
 
     #if the string doesnt contain closing (") it'll mark as UNCLASSIFIED 
     if current_lexeme:
