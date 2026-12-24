@@ -106,8 +106,10 @@ def generate_tokens(source_code):
                     column = 1
                     column_start = column 
 
-            
-
+# STRING CHARACTERS HANDLING
+        elif inside_string == True :
+            current_lexeme += char 
+            column += 1
 
 
 
