@@ -76,6 +76,19 @@ def generate_tokens(source_code):
             inside_string = True
             column += 1 
 
+# STRING CLOSING LOGIC
+#when the char is '"' and we already inside the string 
+        elif char == '"' and inside_string == True:
+            current_lexeme += char 
+            inside_string = False
+            token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)
+                     , "line": line , "column": column_start}
+            tokens.append(token)
+            current_lexeme = "" #now empty the string 
+            column += 1
+
+
+
 
             
 
