@@ -42,17 +42,45 @@ def generate_tokens(source_code):
 
 
 #handling string starting 
-        elif char == '"':
-            current_lexeme += char 
+        # elif char == '"':
+        #     current_lexeme += char 
 
-            if inside_string == False:
-                inside_string = True
-            else :
-                inside_string = False
+        #     if inside_string == False:
+        #         inside_string = True
+        #     else :
+        #         inside_string = False
 
-                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+        #         token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+        #         tokens.append(token)
+        #         current_lexeme = ""
+
+
+
+
+
+# STRING STARTING LOGIC
+#when the char is '"' and we didn't enter in the string 
+        elif char == '"' and inside_string == False:
+            if current_lexeme :
+                token = {
+            "lexeme": current_lexeme,
+            "type": classify_lexeme_type(current_lexeme),
+            "line": line,
+            "column": column_start
+        }
                 tokens.append(token)
                 current_lexeme = ""
+
+            column_start = column 
+            current_lexeme += char
+            inside_string = True
+            column += 1 
+
+
+            
+
+
+
 
 
 #handling newline and carriage return example --> "Hello\r\nWorld"
@@ -73,7 +101,7 @@ def generate_tokens(source_code):
          #comments handling 
         elif char == "-":
             if current_lexeme :
-                token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme)}
+                token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme), "line": line , "column": column_start}
                 tokens.append(token)
                 current_lexeme = ""
 
@@ -86,13 +114,13 @@ def generate_tokens(source_code):
          #10(5)
         elif char == "(" or char == ")":  #(   , )
             if current_lexeme: #10 , 5 
-                token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme)}
-
+                token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme),  "line": line, "column": column_start}
                 tokens.append(token)
                 current_lexeme =""  # 10 becomes empty then 5 becomes empty 
                #lexeme = ( , type = Lparen on below line  ||==> lexeme: ) , type : Rparen
-            token = {"lexeme": char , "type": classify_lexeme_type(char)}
+            token = {"lexeme": char , "type": classify_lexeme_type(char),  "line": line, "column": column}
             tokens.append(token)
+            column += 1
 
 
 
@@ -128,7 +156,7 @@ def generate_tokens(source_code):
                 # else:
                 #     token_type = TokenType.IDENTIFIER
 
-                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme), "line":line, "column": column_start}
 
                 tokens.append(token)
                 current_lexeme = ""
