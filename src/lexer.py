@@ -11,6 +11,7 @@ string_pattern = r'"[^"\r\n]*"'
 
 def generate_tokens(source_code):
     tokens = []
+    errors = []
     current_lexeme = ""
     inside_string = False
     inside_comment = False; 
@@ -27,7 +28,7 @@ def generate_tokens(source_code):
             #     inside_comment = False
             if char == "\n":
                 inside_comment = False
-                token = {"lexeme": char , "type": TokenType.NEWLINE }
+                token = {"lexeme": char , "type": TokenType.NEWLINE , "line": line,"column": column}
                 tokens.append(token)
                 line += 1
                 column = 1
@@ -35,27 +36,10 @@ def generate_tokens(source_code):
 
             elif char == "\r":
                 inside_comment = False
+                column += 1
 
             else : 
                 column += 1
-
-
-
-#handling string starting 
-        # elif char == '"':
-        #     current_lexeme += char 
-
-        #     if inside_string == False:
-        #         inside_string = True
-        #     else :
-        #         inside_string = False
-
-        #         token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
-        #         tokens.append(token)
-        #         current_lexeme = ""
-
-
-
 
 
 # STRING STARTING LOGIC
@@ -91,7 +75,7 @@ def generate_tokens(source_code):
 #  NEWLINE INSIDE STRING
 #If there is a new line or line break before the closing quote,
 #If a string starts, hits a new line, and isn't closed yet,
-        elif inside_string == True and char == "\r\n":
+        elif inside_string == True and char in  "\r\n":
              # Incomplete string  UNCLASSIFIED token generate.
                 token = {"lexeme": current_lexeme,"type": TokenType.UNCLASSIFIED,
                          "line": line,"column": column_start}
@@ -114,22 +98,7 @@ def generate_tokens(source_code):
 
 
 
-#handling newline and carriage return example --> "Hello\r\nWorld"
-        elif inside_string ==True and char in "\r\n":
-            token = {"lexeme": current_lexeme ,"type": TokenType.UNCLASSIFIED}
-            tokens.append(token)
-            current_lexeme =""
-            inside_string = False
-
-
-
-        elif inside_string == True:
-            current_lexeme += char
-
-
-
-
-         #comments handling 
+ #comments handling 
         elif char == "-":
             if current_lexeme :
                 token = {"lexeme": current_lexeme , "type": classify_lexeme_type(current_lexeme), "line": line , "column": column_start}
@@ -138,10 +107,11 @@ def generate_tokens(source_code):
 
            
             inside_comment = True
+            column += 1
 
 
 
-   #parenthesis handling 
+ #parenthesis handling 
          #10(5)
         elif char == "(" or char == ")":  #(   , )
             if current_lexeme: #10 , 5 
@@ -159,11 +129,11 @@ def generate_tokens(source_code):
 #\n logic
         elif char == "\n":
             if current_lexeme :
-                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+                token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme),  "line": line,"column": column_start}
                 tokens.append(token)
                 current_lexeme =""
 
-            token = { "lexeme" : char ,"type":  TokenType.NEWLINE}
+            token = { "lexeme" : char ,"type":  TokenType.NEWLINE,  "line": line,"column": column}
             tokens.append(token)
             line += 1
             column = 1
@@ -173,9 +143,11 @@ def generate_tokens(source_code):
 
         elif char == "\r":
             if current_lexeme:
-                 token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme)}
+                 token = {"lexeme": current_lexeme, "type": classify_lexeme_type(current_lexeme), "line": line,"column": column_start}
                  tokens.append(token)
                  current_lexeme =""
+
+            column += 1
 
 
         elif char.isspace():
@@ -193,6 +165,8 @@ def generate_tokens(source_code):
                 current_lexeme = ""
 
             column += 1
+
+
 
 #yo age as 20;
 #y column =1 , startcol => 1
@@ -218,15 +192,39 @@ def generate_tokens(source_code):
             token_type= classify_lexeme_type(current_lexeme)
 
 
-        token = {"lexeme": current_lexeme, "type":  token_type}
+        token = {"lexeme": current_lexeme, "type":  token_type,  "line": line,
+            "column": column_start}
 
         tokens.append(token)
 
-
-    token = { "lexeme": "", "type": TokenType.EOF}
+#EOF 
+       
+    token = {
+        "lexeme": "",
+        "type": TokenType.EOF,
+        "line": line,
+        "column": column
+    }
     tokens.append(token)
-    
-    return tokens
+
+    # Error Handling
+    for token in tokens:
+        if token["type"] == TokenType.UNCLASSIFIED:
+
+            error = {
+                "lexeme": token["lexeme"],
+                "message": classify_lexeme_error(token["lexeme"]),
+                "line": token["line"],
+                "column": token["column"]
+            }
+
+            errors.append(error)
+
+    # Return tokens and errors
+    return {
+        "tokens": tokens,
+        "errors": errors
+    }
 
 
 
@@ -260,3 +258,19 @@ def classify_lexeme_type(lexeme):
 
     else:
         return TokenType.UNCLASSIFIED
+
+
+
+def classify_lexeme_error(lexeme):
+
+    if lexeme.startswith('"'):
+        return "Unterminated string literal"
+
+    elif re.fullmatch(r"[0-9.]+", lexeme) and re.search(r"[0-9]", lexeme):
+        return "Invalid numeric literal"
+
+    elif re.fullmatch(r"[0-9]+[a-zA-Z_][a-zA-Z0-9_]*", lexeme):
+        return "Invalid identifier"
+
+    else:
+        return "Invalid lexeme"
