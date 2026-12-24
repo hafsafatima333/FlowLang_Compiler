@@ -88,7 +88,23 @@ def generate_tokens(source_code):
             column += 1
 
 
+#  NEWLINE INSIDE STRING
+#If there is a new line or line break before the closing quote,
+#If a string starts, hits a new line, and isn't closed yet,
+        elif inside_string == True and char == "\r\n":
+             # Incomplete string  UNCLASSIFIED token generate.
+                token = {"lexeme": current_lexeme,"type": TokenType.UNCLASSIFIED,
+                         "line": line,"column": column_start}
+                tokens.append(token)
+                current_lexeme = ""
+                inside_string = False 
 
+                if char == "\n":
+                    token = {"lexeme": char, "type": TokenType.NEWLINE, "line": line , "column": column }
+                    tokens.append(token)
+                    line += 1
+                    column = 1
+                    column_start = column 
 
             
 
