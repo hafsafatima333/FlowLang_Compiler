@@ -1,6 +1,6 @@
 from .tokens import KEYWORDS, TokenType
 import re
-
+from difflib import get_close_matches
 
 
 integer_pattern = r"[0-9]+"
@@ -228,25 +228,38 @@ def generate_tokens(source_code):
 
 
 
+def is_misspelled_keyword(lexeme):
+      matches = get_close_matches(
+        lexeme.lower(),
+        KEYWORDS.keys(),
+        n=1,
+        cutoff=0.85
+      )
+
+      return len(matches) > 0
+
+
+
 
 def classify_lexeme_type(lexeme):
-    # lower_case_lexeme = lexeme.lower()
 
-    # if lower_case_lexeme in KEYWORDS:
-    #     return KEYWORDS[lower_case_lexeme]
+    lower_case_lexeme = lexeme.lower()
 
-    if lexeme in KEYWORDS:
-        return KEYWORDS[lexeme]
+    if lower_case_lexeme in KEYWORDS:
+        return KEYWORDS[lower_case_lexeme]
 
     elif re.fullmatch(integer_pattern, lexeme):
         return TokenType.INTEGER
 
-    elif re.fullmatch(float_pattern,lexeme):
+    elif re.fullmatch(float_pattern, lexeme):
         return TokenType.FLOAT
 
     elif re.fullmatch(identifier_pattern, lexeme):
+        if is_misspelled_keyword(lexeme):
+            return TokenType.UNCLASSIFIED
+
         return TokenType.IDENTIFIER
-    
+
     elif re.fullmatch(string_pattern, lexeme):
         return TokenType.STRING
 
@@ -261,6 +274,7 @@ def classify_lexeme_type(lexeme):
 
 
 
+
 def classify_lexeme_error(lexeme):
 
     if lexeme.startswith('"'):
@@ -271,6 +285,10 @@ def classify_lexeme_error(lexeme):
 
     elif re.fullmatch(r"[0-9]+[a-zA-Z_][a-zA-Z0-9_]*", lexeme):
         return "Invalid identifier"
+
+
+    elif re.fullmatch(identifier_pattern, lexeme) and is_misspelled_keyword(lexeme):
+      return "Unknown or misspelled keyword"
 
     else:
         return "Invalid lexeme"

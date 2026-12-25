@@ -1,5 +1,6 @@
 
 from .lexer import generate_tokens
+from .parser import generate_ast
 from pprint import pprint
 
 
@@ -23,11 +24,22 @@ def main():
             )
 
         print(f"Compilation failed: {len(errors)} lexical error(s).")
-
         raise SystemExit(1)
 
-    else:
-        pprint(tokens, indent=4, sort_dicts=False)
+    # Generate Tokens
+    print("\n========== TOKENS ==========")
+    pprint(tokens, indent=4, sort_dicts=False)
+
+    # Generate Abstract Syntax Tree
+    try:
+        ast = generate_ast(tokens)
+
+        print("\n========== ABSTRACT SYNTAX TREE ==========")
+        pprint(ast, indent=4, sort_dicts=False)
+
+    except SyntaxError as error:
+        print(f"\nSyntax Error: {error}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
